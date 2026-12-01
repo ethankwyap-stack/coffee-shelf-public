@@ -6,7 +6,14 @@ const path = require('path');
 const DATA = path.join(__dirname, 'bags.json');
 const HTML = path.join(__dirname, 'index.html');
 const PORT = 4703;
-if (!fs.existsSync(DATA)) fs.writeFileSync(DATA, '[]');
+// First run: start from the made-up sample bags. Roast dates are counted back from
+// today, so the sample shelf never goes stale.
+if (!fs.existsSync(DATA)) {
+  const bags = JSON.parse(fs.readFileSync(path.join(__dirname, 'sample-bags.json')));
+  fs.writeFileSync(DATA, JSON.stringify(bags.map(({ roastedDaysAgo, ...b }) => ({
+    ...b, roastDate: new Date(Date.now() - roastedDaysAgo * 864e5).toLocaleDateString('en-CA'),
+  })), null, 2));
+}
 
 http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');

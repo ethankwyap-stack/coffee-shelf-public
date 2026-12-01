@@ -13,14 +13,14 @@ const URL_ = 'http://localhost:4703/?k=dev';
   const wait = ms => new Promise(r => setTimeout(r, ms));
   const ok = (name, cond, got) => console.log((cond ? 'PASS' : 'FAIL') + ' — ' + name + (got !== undefined ? '  [' + got + ']' : ''));
 
-  await wait(2500);
-  ok('7 bags load', (await ev('BAGS.length')) === 7, await ev('BAGS.length'));
+  for (let i = 0; i < 60 && !(await ev('typeof BAGS !== "undefined" && BAGS.length')); i++) await wait(250);
+  ok('6 bags load', (await ev('BAGS.length')) === 6, await ev('BAGS.length'));
 
-  // Find the "888" bag (250g, 214 left) by its card.
-  const idx = await ev("BAGS.findIndex(b=>b.name==='888')");
+  // Find the "Kochere" bag (340g, 214 left) by its card.
+  const idx = await ev("BAGS.findIndex(b=>b.name==='Kochere')");
   const bid = await ev("BAGS[" + idx + "].id");
   const before = await ev("BAGS[" + idx + "].gramsLeft");
-  console.log('   target: Coffee Wallas 888, left =', before);
+  console.log('   target: Harbor Light Kochere, left =', before);
 
   const label = await ev("document.querySelector('[data-brew=\"" + bid + "\"]').textContent.trim()");
   ok('brew button shows dose', label.includes('18g'), label);
@@ -48,7 +48,7 @@ const URL_ = 'http://localhost:4703/?k=dev';
   await wait(3000);
   ok('grams persisted after reload', (await ev("BAGS.find(b=>b.id==='" + bid + "').gramsLeft")) === before - 18,
      await ev("BAGS.find(b=>b.id==='" + bid + "').gramsLeft"));
-  ok('still 7 bags after reload', (await ev('BAGS.length')) === 7, await ev('BAGS.length'));
+  ok('still 6 bags after reload', (await ev('BAGS.length')) === 6, await ev('BAGS.length'));
 
   // detail card quick buttons
   await ev("view(BAGS.find(b=>b.id==='" + bid + "'))");
@@ -57,7 +57,7 @@ const URL_ = 'http://localhost:4703/?k=dev';
      await ev("document.querySelectorAll('.doseset button').length"));
   await ev("quick('" + bid + "','full')");
   await wait(1200);
-  ok('Refill sets it back to full size', (await ev("BAGS.find(b=>b.id==='" + bid + "').gramsLeft")) === 250,
+  ok('Refill sets it back to full size', (await ev("BAGS.find(b=>b.id==='" + bid + "').gramsLeft")) === 340,
      await ev("BAGS.find(b=>b.id==='" + bid + "').gramsLeft"));
   await ev("quick('" + bid + "','empty')");
   await wait(1200);

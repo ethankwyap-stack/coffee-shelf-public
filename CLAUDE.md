@@ -9,7 +9,7 @@ Personal coffee-bag tracker. `~/coffee-shelf`. Zero cost.
 - `api/bags.js` — Vercel serverless fn: key check, blob read/write, backups, wipe guard
 - `server.js` — local dev on :4703 against a local `bags.json`
 - `backup.sh` — pull live data into `backups/` (run before any risky change)
-- `tests/run.sh` — starts local server + headless Chrome, seeds from newest backup, runs a test
+- `tests/run.sh` — starts local server + headless Chrome, starts from sample-bags.json, runs a test
 - `tests/test-save-safety.js` — key handling, URL stripping, offline rollback
 - `tests/test-brew-tracking.js` — brew button, dose math, undo, persistence
 - `docs/` — stage screenshots

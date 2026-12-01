@@ -14,19 +14,19 @@ const U = 'http://localhost:4703/?k=dev';
   let fails = 0;
   const ok = (n, c, g) => { if (!c) fails++; console.log((c ? 'PASS' : 'FAIL') + ' — ' + n + (g !== undefined ? '  [' + g + ']' : '')); };
 
-  await wait(2500);
-  ok('7 bags load', (await ev('BAGS.length')) === 7, await ev('BAGS.length'));
+  for (let i = 0; i < 60 && !(await ev('typeof BAGS !== "undefined" && BAGS.length')); i++) await wait(250);
+  ok('6 bags load', (await ev('BAGS.length')) === 6, await ev('BAGS.length'));
   ok('key stripped from address bar', !(await ev('location.search')).includes('k='), JSON.stringify(await ev('location.search')));
   ok('key remembered in browser', (await ev("localStorage.getItem('shelfkey')")) === 'dev');
 
   // reload with NO key in the URL — must still work
   await ev("location.href='http://localhost:4703/'");
-  await wait(2500);
-  ok('works on reload with no key in URL', (await ev('BAGS.length')) === 7, await ev('BAGS.length'));
+  for (let i = 0; i < 60 && !(await ev('typeof BAGS !== "undefined" && BAGS.length')); i++) await wait(250);
+  ok('works on reload with no key in URL', (await ev('BAGS.length')) === 6, await ev('BAGS.length'));
   ok('still edit role (brew buttons shown)', (await ev("document.querySelectorAll('[data-brew]').length")) > 0);
 
   // --- save failure: break the network, tap brew, expect rollback + red toast ---
-  const idx = await ev("BAGS.findIndex(b=>b.name==='888')");
+  const idx = await ev("BAGS.findIndex(b=>b.name==='Kochere')");
   const bid = await ev("BAGS[" + idx + "].id");
   const before = await ev("BAGS[" + idx + "].gramsLeft");
   await ev("window._f=window.fetch; window.fetch=(u,o)=>o&&o.method==='PUT'?Promise.reject(new Error('offline')):window._f(u,o)");
@@ -45,7 +45,7 @@ const U = 'http://localhost:4703/?k=dev';
   const srv = (await (await fetch('http://localhost:4703/api/bags?k=dev')).json()).bags;
   ok('good save reaches the server', srv.find(b => b.id === bid).gramsLeft === before - 18,
      before + ' -> ' + srv.find(b => b.id === bid).gramsLeft);
-  ok('still 7 bags', srv.length === 7, srv.length);
+  ok('still 6 bags', srv.length === 6, srv.length);
 
   console.log(fails ? '\n' + fails + ' FAILURES' : '\nALL PASS');
   process.exit(fails ? 1 : 0);
